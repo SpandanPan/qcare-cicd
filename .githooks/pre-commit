@@ -1,8 +1,4 @@
 #!/bin/sh
 # Runs before every `git commit`. If this script fails, git refuses the commit.
 # Enable once per clone:  git config core.hooksPath .githooks   (or: make hooks-on)
-
-# TODO (Milestone 2): one command: the formatter check, then the linter, the second only if
-# the first passed. Use the repo's own tools:  .venv/bin/black --check . && .venv/bin/flake8
-echo "pre-commit: TODO not written yet (.githooks/pre-commit), commit allowed"
-exit 0
+.venv/bin/black --check . && .venv/bin/flake8

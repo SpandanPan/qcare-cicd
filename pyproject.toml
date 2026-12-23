@@ -4,5 +4,5 @@ addopts = "--tb=short"
 filterwarnings = ["ignore::DeprecationWarning", "ignore:.*httpx.*"]
 
 [tool.black]
-# TODO (Milestone 2): agree on one line length with .flake8, e.g. line-length = 100
+line-length = 100
 extend-exclude = "solutions"

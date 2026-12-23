@@ -4,7 +4,12 @@ import pytest
 
 # TODO 2: four (field, value) pairs the contract in app/schema.py must refuse with 422.
 #   Read the ranges and allowed values in app/schema.py, then e.g. ("age", 120), ...
-BAD_INPUTS = []
+BAD_INPUTS = [
+    ("age", 120),  # above the range 18-100
+    ("length_of_stay", 0),  # below the range 1-30
+    ("gender", "X"),  # not one of F, M
+    ("admission_type", "walk_in"),  # not an allowed value
+]
 
 
 def test_valid_patient_is_scored(client, patient, threshold):
@@ -22,9 +27,9 @@ def test_bad_input_is_refused(client, patient, field, value):
 
 
 def test_health(client):
-    # TODO 3: /health answers 200 and says the model is loaded.
-    #   r = client.get("/health"), then two asserts: the status code, and r.json()["model_loaded"]
-    assert False, "TODO 3 in tests/test_api.py is not written yet"
+    r = client.get("/health")
+    assert r.status_code == 200
+    assert r.json()["model_loaded"] is True
 
 
 # Milestone 6 adds two security tests here:
