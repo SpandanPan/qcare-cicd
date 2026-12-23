@@ -24,7 +24,11 @@ def test_bad_input_is_refused(client, patient, field, value):
 def test_health(client):
     # TODO 3: /health answers 200 and says the model is loaded.
     #   r = client.get("/health"), then two asserts: the status code, and r.json()["model_loaded"]
-    assert False, "TODO 3 in tests/test_api.py is not written yet"
+
+    r = client.get("/health")
+    assert r.status_code == 200
+    assert r.json()["model_loaded"] is True
+    # assert False, "TODO 3 in tests/test_api.py is not written yet"
 
 
 # Milestone 6 adds two security tests here:
