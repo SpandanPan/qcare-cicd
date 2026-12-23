@@ -1,0 +1,6 @@
+# What the checks need: tests, the formatter, the linter, the workflow checker. Never in the image.
+pytest==9.2.0
+httpx==0.29.0
+black==26.12.0
+flake8==7.5.0
+actionlint-py==1.7.12.25

@@ -1,0 +1,8 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]        # `pytest` runs tests/ only; the gate runs on its own: pytest -q gate
+addopts = "--tb=short"
+filterwarnings = ["ignore::DeprecationWarning", "ignore:.*httpx.*"]
+
+[tool.black]
+line-length = 100
+extend-exclude = "solutions"

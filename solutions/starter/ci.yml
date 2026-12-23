@@ -1,0 +1,31 @@
+# QCare CI/CD: four jobs in a line. A failed job stops everything after it.
+#   lint -> test -> gate -> build
+name: ci
+
+# TODO 1 (Milestone 3): run on every push and every pull request (push: and pull_request:).
+# workflow_dispatch = manual start only, so pushing this skeleton early runs nothing.
+on:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04          # pinned, not ubuntu-latest, which moves
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      # TODO 2 (Milestone 3): the same two checks as the pre-commit hook, one `- run:` each.
+      - run: echo "TODO 2 lint checks"
+
+  # TODO 3 (Milestone 3): a `test` job that `needs: lint`, installs requirements.txt and
+  #   requirements-dev.txt, then runs `pytest -q`.
+
+  # TODO 4 (Milestone 4): a `gate` job that `needs: test` and runs `pytest -q gate`.
+
+  # TODO 5 (Milestone 5): a `build` job that `needs: gate`, runs only on push
+  #   (if: github.event_name == 'push'), has `permissions: packages: write`, logs in to ghcr.io
+  #   with secrets.GITHUB_TOKEN via --password-stdin, then builds and pushes
+  #   ghcr.io/<owner, lowercase>/qcare-cicd:<short sha>.

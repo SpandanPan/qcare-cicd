@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs before every `git commit`. If this script fails, git refuses the commit.
+# Enable once per clone:  git config core.hooksPath .githooks   (or: make hooks-on)
+.venv/bin/black --check . && .venv/bin/flake8

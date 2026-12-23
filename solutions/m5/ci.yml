@@ -1,0 +1,67 @@
+# QCare CI/CD: four jobs in a line. A failed job stops everything after it.
+#   lint -> test -> gate -> build
+name: ci
+
+# TODO 1 (Milestone 3): run on every push and every pull request.
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04          # pinned, not ubuntu-latest, which moves
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      # TODO 2 (Milestone 3): the same two checks as the pre-commit hook.
+      - run: black --check .
+      - run: flake8
+
+  # TODO 3 (Milestone 3): the test job, only after lint passed.
+  test:
+    needs: lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: pytest -q
+
+  # TODO 4 (Milestone 4): the model gate, only after test passed.
+  gate:
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: pytest -q gate
+
+  # TODO 5 (Milestone 5): build and publish the image, only after the gate, only on push.
+  build:
+    needs: gate
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write              # only this job, only for this run
+    steps:
+      - uses: actions/checkout@v4
+      - name: Log in to ghcr.io with the run's own short-lived token
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build and push, tagged with the commit's short SHA
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/qcare-cicd:${GITHUB_SHA::7}"
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "published $IMAGE"

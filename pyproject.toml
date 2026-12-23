@@ -1,0 +1,8 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]        # `pytest` runs tests/ only; the gate runs on its own: pytest -q gate
+addopts = "--tb=short"
+filterwarnings = ["ignore::DeprecationWarning", "ignore:.*httpx.*"]
+
+[tool.black]
+# TODO (Milestone 2): agree on one line length with .flake8, e.g. line-length = 100
+extend-exclude = "solutions"
